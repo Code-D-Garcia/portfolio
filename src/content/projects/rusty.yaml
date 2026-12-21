@@ -1,0 +1,13 @@
+order: 8
+category: cli
+title:
+  es: "Rusty - Cliente HTTP para Terminal"
+  en: "Rusty - Terminal HTTP Client"
+description:
+  es: "Cliente HTTP rápido para terminal manejado por teclado e inspirado en Posting. Permite editar parámetros, cabeceras y cuerpo JSON, guardar colecciones locales, interpolar variables de entorno y visualizar respuestas formateadas de forma asíncrona."
+  en: "Fast, keyboard-driven terminal HTTP client inspired by Posting. Supports editing params, headers, and JSON bodies, saving local collections, interpolating environment variables, and viewing formatted async responses."
+stack: ["Rust", "Ratatui", "Reqwest", "Tokio", "Crossterm", "Serde"]
+images:
+  - ../../assets/captures/rusty/rusty_resumen.webp
+  - ../../assets/captures/rusty/rusty.webp
+repo: https://github.com/Code-D-Garcia/rusty

@@ -1,0 +1,13 @@
+order: 9
+category: cli
+title:
+  es: "Kolibri - Reproductor MP3 para Terminal"
+  en: "Kolibri - Terminal MP3 Player"
+description:
+  es: "Reproductor MP3 100 % local para terminal que convierte cada subcarpeta de una biblioteca raíz en una playlist. Incluye lectura de metadatos ID3, barra de progreso en tiempo real, seek, modos shuffle/repeat, búsqueda rápida y soporte de ratón."
+  en: "100% local terminal MP3 player that turns each subfolder of a root library into a playlist. Features ID3 metadata reading, real-time progress bar, seeking, shuffle/repeat modes, quick search, and mouse support."
+stack: ["Rust", "Ratatui", "Rodio", "Lofty", "Crossterm", "Serde"]
+images:
+  - ../../assets/captures/kolibri/kolibri_resumen.webp
+  - ../../assets/captures/kolibri/kolibri-init.png
+repo: https://github.com/Code-D-Garcia/kolibri

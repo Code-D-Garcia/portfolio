@@ -1,6 +1,5 @@
 ---
 import { getCollection } from 'astro:content';
-import { getRelativeLocaleUrl } from 'astro:i18n';
 import ProjectCard from './ProjectCard.astro';
 import ProjectFilters from './ProjectFilters.astro';
 import ImageModal from '../../ui/image-modal/ImageModal.astro';
@@ -8,17 +7,24 @@ import { projectFilters } from '../../../data/project-filters';
 import { toLang, useTranslations } from '../../../i18n/ui';
 
 interface Props {
-	limit?: number;
-	showAllLink?: boolean;
 	showFilters?: boolean;
 }
 
-const { limit, showAllLink = false, showFilters = false } = Astro.props;
+const { showFilters = false } = Astro.props;
 const lang = toLang(Astro.currentLocale);
 const t = useTranslations(lang);
 
 const allProjects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const projects = limit ? allProjects.slice(0, limit) : allProjects;
+
+const categories = [
+	{ id: 'professional', label: t('projects.tab.professional') },
+	{ id: 'personal', label: t('projects.tab.personal') },
+	{ id: 'cli', label: t('projects.tab.cli') },
+] as const;
+
+const projectsByCategory = Object.fromEntries(
+	categories.map(({ id }) => [id, allProjects.filter((p) => p.data.category === id)])
+);
 
 const usedTech = new Set(allProjects.flatMap((p) => p.data.stack));
 const filters = projectFilters.filter((tech) => usedTech.has(tech));
@@ -30,27 +36,135 @@ const filters = projectFilters.filter((tech) => usedTech.has(tech));
 	</h2>
 	<p class="section-kicker">{t('projects.kicker')}</p>
 
-	{showFilters && <ProjectFilters filters={filters} />}
+	{showFilters ? (
+		<>
+			<ProjectFilters filters={filters} />
+			<div class="projects-grid">
+				{allProjects.map((project) => <ProjectCard project={project.data} />)}
+			</div>
+		</>
+	) : (
+		<>
+			<div class="project-tabs" role="tablist" aria-label={t('projects.title')}>
+				{categories.map(({ id, label }, index) => (
+					<button
+						type="button"
+						role="tab"
+						id={`tab-${id}`}
+						class:list={['tab-btn', { active: index === 0 }]}
+						aria-selected={index === 0 ? 'true' : 'false'}
+						aria-controls={`panel-${id}`}
+						tabindex={index === 0 ? 0 : -1}
+						data-tab={id}
+					>
+						{label}
+					</button>
+				))}
+			</div>
 
-	<div class="projects-grid">
-		{projects.map((project) => <ProjectCard project={project.data} />)}
-	</div>
-
-	{showAllLink && (
-		<div class="show-all-wrapper">
-			<a href={getRelativeLocaleUrl(lang, 'other/projects/')} class="btn btn-secondary">
-				{t('projects.more')}
-			</a>
-		</div>
+			{categories.map(({ id }, index) => {
+				const items = projectsByCategory[id];
+				return (
+					<div
+						role="tabpanel"
+						id={`panel-${id}`}
+						aria-labelledby={`tab-${id}`}
+						class="tab-panel"
+						hidden={index !== 0}
+					>
+						{items.length > 0 ? (
+							<div class="projects-grid">
+								{items.map((project) => <ProjectCard project={project.data} />)}
+							</div>
+						) : (
+							<p class="projects-empty panel">{t('projects.empty')}</p>
+						)}
+					</div>
+				);
+			})}
+		</>
 	)}
 </section>
 
 <ImageModal />
 
+<script>
+	function setupProjectTabs() {
+		const tablist = document.querySelector<HTMLElement>('.project-tabs');
+		if (!tablist || tablist.dataset.initialized === 'true') return;
+		tablist.dataset.initialized = 'true';
+
+		const tabs = Array.from(tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+		const panels = tabs.map((tab) =>
+			document.getElementById(tab.getAttribute('aria-controls') ?? '')
+		);
+
+		function activateTab(nextTab: HTMLButtonElement, focus = false) {
+			tabs.forEach((tab, index) => {
+				const selected = tab === nextTab;
+				tab.classList.toggle('active', selected);
+				tab.setAttribute('aria-selected', String(selected));
+				tab.tabIndex = selected ? 0 : -1;
+				const panel = panels[index];
+				if (panel) panel.hidden = !selected;
+			});
+			if (focus) nextTab.focus();
+		}
+
+		tabs.forEach((tab, index) => {
+			tab.addEventListener('click', () => activateTab(tab));
+			tab.addEventListener('keydown', (event) => {
+				if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+				event.preventDefault();
+				const step = event.key === 'ArrowRight' ? 1 : -1;
+				const nextIndex = (index + step + tabs.length) % tabs.length;
+				activateTab(tabs[nextIndex], true);
+			});
+		});
+	}
+
+	document.addEventListener('astro:page-load', setupProjectTabs);
+</script>
+
 <style>
 	.projects-section {
 		display: flex;
 		flex-direction: column;
+	}
+
+	.project-tabs {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-bottom: 2rem;
+	}
+
+	.tab-btn {
+		font-family: var(--font-body);
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: var(--text-secondary);
+		padding: 0.5rem 1.1rem;
+		border-radius: var(--radius);
+		background-color: var(--bg-secondary);
+		border: 1px solid var(--border-light);
+		cursor: pointer;
+		transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+	}
+
+	.tab-btn:hover {
+		color: var(--accent);
+		border-color: var(--accent);
+	}
+
+	.tab-btn.active {
+		background-color: var(--accent);
+		color: var(--on-accent);
+		border-color: var(--accent);
+	}
+
+	.tab-panel[hidden] {
+		display: none;
 	}
 
 	.projects-grid {
@@ -65,12 +179,10 @@ const filters = projectFilters.filter((tech) => usedTech.has(tech));
 		}
 	}
 
-	.show-all-wrapper {
-		display: flex;
-		justify-content: center;
-		margin-top: 3rem;
+	.projects-empty {
+		padding: 2rem;
+		text-align: center;
+		color: var(--text-secondary);
+		font-size: 0.95rem;
 	}
-
-
-
 </style>

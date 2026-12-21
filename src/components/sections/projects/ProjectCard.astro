@@ -12,6 +12,7 @@ const lang = toLang(Astro.currentLocale);
 const t = useTranslations(lang);
 
 const title = project.title[lang];
+const hasImages = Boolean(project.images && project.images.length > 0);
 const links = [
 	{ href: project.repo, label: t('projects.link.code') },
 	{ href: project.demo, label: t('projects.link.demo') },
@@ -25,9 +26,18 @@ const hiddenStack = project.stack.slice(MAX_TAGS);
 ---
 
 <article class="project-card panel" data-stack={JSON.stringify(project.stack)}>
-	<div class="project-image-wrapper">
-		<Carousel images={project.images} alt={title} />
-	</div>
+	{hasImages ? (
+		<div class="project-image-wrapper">
+			<Carousel images={project.images!} alt={title} />
+		</div>
+	) : project.category === 'cli' && (
+		<div class="project-cli-banner" aria-hidden="true">
+			<span class="cli-dots">
+				<span></span><span></span><span></span>
+			</span>
+			<span class="cli-prompt">~/cli</span>
+		</div>
+	)}
 
 	<div class="project-content">
 		<div class="project-header">
@@ -82,6 +92,36 @@ const hiddenStack = project.stack.slice(MAX_TAGS);
 		overflow: hidden;
 		border-radius: var(--radius) var(--radius) 0 0;
 		border-bottom: 1px solid var(--border-light);
+	}
+
+	.project-cli-banner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0.6rem 1.25rem;
+		background-color: var(--bg-tertiary);
+		border-bottom: 1px solid var(--border-light);
+		border-radius: var(--radius) var(--radius) 0 0;
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		font-size: 0.78rem;
+		color: var(--text-secondary);
+	}
+
+	.cli-dots {
+		display: inline-flex;
+		gap: 0.35rem;
+	}
+
+	.cli-dots span {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background-color: var(--border-dark);
+	}
+
+	.cli-prompt {
+		color: var(--accent);
+		font-weight: 600;
 	}
 
 	.project-content {

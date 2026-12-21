@@ -1,4 +1,5 @@
 order: 1
+category: professional
 title:
   es: "Lucky Art Tattoo - Gestión de Estudio"
   en: "Lucky Art Tattoo - Studio Management"
@@ -7,4 +8,5 @@ description:
   en: "Fully offline Android app for end-to-end tattoo studio management: clients, jobs and payments, appointment scheduling, signed informed consent, inventory, costs and profitability, finances, PDF reports and encrypted backups, secured with PIN or fingerprint."
 stack: ["Flutter", "Dart", "Riverpod", "Drift", "SQLite", "go_router"]
 images:
+  - ../../assets/captures/luckyart/luckyart_portada.webp
   - ../../assets/captures/luckyart/luckyart_resumen.webp

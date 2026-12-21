@@ -14,10 +14,11 @@ const projects = defineCollection({
 		z.object({
 			/** Lower numbers are shown first. */
 			order: z.number(),
+			category: z.enum(['professional', 'personal', 'cli']),
 			title: localized,
 			description: localized,
 			stack: z.array(z.string()).min(1),
-			images: z.array(image()).min(1),
+			images: z.array(image()).optional(),
 			repo: z.url().optional(),
 			demo: z.url().optional(),
 			app: z.url().optional(),

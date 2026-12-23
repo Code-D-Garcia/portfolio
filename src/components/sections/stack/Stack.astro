@@ -1,6 +1,6 @@
 ---
 import { toLang, useTranslations } from '../../../i18n/ui';
-import { stackData } from '../../../data/stack';
+import { stackCategories } from '../../../data/stack';
 import stackDarkSvg from "../../../assets/stack-dark.svg";
 import stackLightSvg from "../../../assets/stack-light.svg";
 
@@ -15,26 +15,41 @@ const t = useTranslations(lang);
 		<img src={stackDarkSvg.src} alt="Terminal: ls stack/" class="title-svg title-svg-dark" />
 		<img src={stackLightSvg.src} alt="Terminal: ls stack/" class="title-svg title-svg-light" />
 	</div>
-	<div class="stack-grid">
+	<div class="stack-categories">
 		{
-			stackData.map((tech) => (
-				<div class="tech-item" title={tech.name}>
-					<img
-						src={tech.icon.src}
-						width={tech.icon.width}
-						height={tech.icon.height}
-						alt={tech.name}
-						loading="lazy"
-						class="tech-icon"
-						style={
-							tech.iconWidth
-								? `width: ${tech.iconWidth}; height: auto; max-height: 32px;`
-								: ""
-						}
-					/>
-					{!tech.hideName && (
-						<span class="tech-name">{tech.name}</span>
-					)}
+			stackCategories.map((category) => (
+				<div class="stack-category">
+					<h3 class="stack-category-title">{t(category.titleKey)}</h3>
+					<div class="stack-grid">
+						{category.items.map((tech) => {
+							const label = tech.labelKey ? t(tech.labelKey) : tech.name;
+							return (
+								<div class="tech-item" title={label}>
+									{tech.icon && (
+										<img
+											src={tech.icon.src}
+											width={tech.icon.width}
+											height={tech.icon.height}
+											alt={label}
+											loading="lazy"
+											class:list={[
+												'tech-icon',
+												{ 'invert-dark': tech.invertOnDark },
+											]}
+											style={
+												tech.iconWidth
+													? `width: ${tech.iconWidth}; height: auto; max-height: 32px;`
+													: ""
+											}
+										/>
+									)}
+									{!tech.hideName && (
+										<span class="tech-name">{label}</span>
+									)}
+								</div>
+							);
+						})}
+					</div>
 				</div>
 			))
 		}
@@ -48,6 +63,27 @@ const t = useTranslations(lang);
 		scroll-margin-top: 2vh;
 	}
 
+	.stack-categories {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+	}
+
+	.stack-category {
+		display: flex;
+		flex-direction: column;
+		gap: 0.65rem;
+	}
+
+	.stack-category-title {
+		font-size: 0.8rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		color: var(--text-muted, var(--text-secondary));
+		margin: 0;
+	}
+
 	.stack-grid {
 		display: flex;
 		flex-wrap: wrap;
@@ -58,6 +94,7 @@ const t = useTranslations(lang);
 		display: inline-flex;
 		align-items: center;
 		gap: 0.6rem;
+		min-height: 38px;
 		padding: 0.4rem 0.8rem;
 		background-color: var(--bg-tertiary);
 		border: 1px solid var(--border-light);
@@ -79,6 +116,9 @@ const t = useTranslations(lang);
 		transition: all 0.2s ease;
 	}
 
+	:global(.dark) .tech-icon.invert-dark {
+		filter: invert(1) brightness(1.1);
+	}
 
 	.tech-name {
 		font-size: 0.85rem;
@@ -90,7 +130,6 @@ const t = useTranslations(lang);
 	.tech-item:hover .tech-name {
 		color: var(--accent);
 	}
-
 
 	.terminal-title {
 		margin-bottom: 2rem;
@@ -115,4 +154,3 @@ const t = useTranslations(lang);
 		display: none;
 	}
 </style>
-
